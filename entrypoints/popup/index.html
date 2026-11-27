@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Whatnot Automod</title>
+  </head>
+  <body>
+    <header class="bar">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M3 7.5A3.5 3.5 0 0 1 6.5 4h11A3.5 3.5 0 0 1 21 7.5v6a3.5 3.5 0 0 1-3.5 3.5H12l-5 4v-4h-.5A3.5 3.5 0 0 1 3 13.5z"
+          fill="var(--accent)"
+        />
+        <rect x="6.5" y="8" width="11" height="2" rx="1" fill="var(--bg)" />
+        <rect x="6.5" y="11.8" width="7" height="2" rx="1" fill="var(--bg)" />
+      </svg>
+      <h1>Automod</h1>
+      <span class="scope" id="scope"></span>
+    </header>
+
+    <p class="blocked" id="blocked" hidden></p>
+
+    <main>
+      <section class="live" id="live" aria-live="polite" hidden>
+        <span class="dot" aria-hidden="true"></span>
+        <div class="live-body">
+          <p class="live-head">
+            Nächste in <strong id="countdown">—</strong>
+            <span class="pos" id="position"></span>
+          </p>
+          <p class="live-next" id="nextText"></p>
+        </div>
+      </section>
+
+      <div class="label-row">
+        <label for="msgs">Nachrichten</label>
+        <span class="count" id="count" hidden></span>
+      </div>
+      <textarea
+        id="msgs"
+        rows="12"
+        spellcheck="false"
+        placeholder="Eine Nachricht pro Zeile:&#10;/announce Lasst einen Follow da!&#10;/announce Prebids gehen im Shop"
+      ></textarea>
+
+      <div class="controls">
+        <span class="ctl">
+          <label class="num" for="interval">
+            alle <input id="interval" type="number" min="0.25" step="0.25" /> Min
+          </label>
+          <span class="q" tabindex="0" role="note"
+            aria-label="Das Intervall streut zufällig um plus minus 20 Prozent. Zwischen zwei Nachrichten liegen nie weniger als 20 Sekunden."
+            title="Streut zufällig um ±20 %, damit die Rotation keinen Maschinentakt hat.&#10;Zwischen zwei Nachrichten liegen nie weniger als 20 Sekunden.">?</span>
+        </span>
+        <span class="ctl">
+          <label class="num" for="maxrun">
+            Not-Aus nach <input id="maxrun" type="number" min="0" step="15" /> Min
+          </label>
+          <span class="q" tabindex="0" role="note"
+            aria-label="Nach dieser Laufzeit stoppt die Rotation von selbst. 0 schaltet das Limit ab."
+            title="Nach dieser Laufzeit stoppt die Rotation von selbst. 0 schaltet das Limit ab.&#10;Unabhängig davon stoppt sie beim Verlassen der Seite und bei einem Raid.">?</span>
+        </span>
+      </div>
+      <div class="controls">
+        <span class="ctl">
+          <label class="check"><input id="repeat" type="checkbox" /> wiederholen</label>
+          <span class="q" tabindex="0" role="note"
+            aria-label="An: nach der letzten Zeile beginnt die Liste von vorn. Aus: die Rotation endet dort."
+            title="An: nach der letzten Zeile beginnt die Liste von vorn.&#10;Aus: die Rotation endet dort.">?</span>
+        </span>
+        <span class="ctl">
+          <label class="check"><input id="random" type="checkbox" /> zufällig</label>
+          <span class="q" tabindex="0" role="note"
+            aria-label="Zieht jedes Mal eine zufällige andere Zeile, nie zweimal dieselbe hintereinander, und läuft endlos."
+            title="Zieht jedes Mal eine zufällige andere Zeile, nie zweimal dieselbe&#10;hintereinander. Läuft endlos, bis du stoppst.">?</span>
+        </span>
+      </div>
+
+      <button id="toggle" class="action" type="button" title="Tastenkürzel: Alt + Umschalt + W – schaltet auch ohne geöffnetes Popup">Rotation starten</button>
+      <p class="status" id="status"></p>
+
+      <section class="palette" id="palette" hidden>
+        <h2>Einzeln senden</h2>
+        <div class="rows" id="list"></div>
+      </section>
+
+      <section class="skin">
+        <span class="ctl">
+          <label class="check"><input id="skin" type="checkbox" /> Chat aufräumen</label>
+          <span class="q" tabindex="0" role="note"
+            aria-label="Beitritts-Meldungen werden einzeilig und blass, versteckte Nachrichten bekommen einen getönten Hintergrund."
+            title="Beitritts-Meldungen einzeilig und blass,&#10;versteckte Nachrichten getönt. Wirkt sofort.">?</span>
+        </span>
+      </section>
+    </main>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
