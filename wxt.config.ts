@@ -1,6 +1,9 @@
 import { defineConfig } from 'wxt';
 
 export default defineConfig({
+  // Sichtbarer Ordner statt .output: der gebaute Stand liegt im Repo, und
+  // Finder blendet Punkt-Ordner im Datei-Dialog von Chrome aus.
+  outDir: 'dist',
   manifest: {
     name: 'Whatnot Automod',
     description:

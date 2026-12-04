@@ -9,16 +9,27 @@ Gebaut mit [WXT](https://wxt.dev).
 
 ## Installieren
 
+Der gebaute Stand liegt fertig in [`dist/chrome-mv3`](dist/chrome-mv3) im Repo, Node
+oder pnpm braucht es dafür nicht.
+
+1. Repo herunterladen: **Code → Download ZIP**, dann entpacken (oder `git clone`).
+2. In Chrome `chrome://extensions` öffnen und oben rechts den **Entwicklermodus**
+   einschalten.
+3. **Entpackte Erweiterung laden** klicken und den Ordner `dist/chrome-mv3` auswählen.
+4. Eine bereits offene Whatnot-Streamseite einmal neu laden, damit das Content-Script
+   hineinkommt.
+
+Fertig. Das Icon erscheint in der Symbolleiste und ist auf Streamseiten bedienbar.
+
+### Selbst bauen
+
 ```bash
 pnpm install
 pnpm build
 ```
 
-In Chrome `chrome://extensions` öffnen, Entwicklermodus einschalten, **Entpackte
-Erweiterung laden** und `.output/chrome-mv3` auswählen. Nach jedem weiteren `pnpm build`
-genügt der Reload-Pfeil auf der Extension-Karte; nur beim allerersten Mal muss eine
-bereits offene Whatnot-Seite einmal neu geladen werden, damit das Content-Script
-hineinkommt.
+Landet ebenfalls in `dist/chrome-mv3`. Danach genügt der Reload-Pfeil auf der
+Extension-Karte.
 
 `pnpm dev` startet eine eigene Chrome-Instanz mit Auto-Reload. Praktisch zum
 Entwickeln, aber dort ist man nicht bei Whatnot angemeldet.
@@ -71,9 +82,9 @@ was einen Seitenwechsel überdauern könnte.
 pnpm compile
 ```
 
-```bash
-pnpm build
-```
+`dist/` ist eingecheckt, damit niemand bauen muss. Code-Änderungen gehören deshalb
+zusammen mit einem frischen `pnpm build` in denselben Commit — sonst liegt im Repo eine
+Extension, die nicht zum Quelltext passt.
 
 Hintergrundwissen zum Aufbau und zu Whatnots Chat-Interna steht in
 [docs/](docs/architecture.md). [PRODUCT.md](PRODUCT.md) hält fest, für wen und wofür das

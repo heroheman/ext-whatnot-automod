@@ -1,0 +1,40 @@
+(function(){function e(e){return e}var t=globalThis.browser?.runtime?.id?globalThis.browser:globalThis.chrome,n=`[data-testid="chat-message"], [data-testid="seller-live-chat-message"]`,r=/^(ist beigetreten|joined)\b/i,i=e=>[...e.querySelectorAll(`*`)].some(e=>e.children.length===0&&r.test((e.textContent??``).trim())),a=`
+[data-automod-join] {
+  padding-top: 1px !important;
+  padding-bottom: 1px !important;
+  opacity: 0.45;
+}
+[data-automod-join] > :first-child {
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  flex: none !important;
+}
+[data-automod-join] > :first-child * {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  font-size: 8px !important;
+  line-height: 15px !important;
+}
+[data-automod-join] > :last-child {
+  flex-direction: row !important;
+  align-items: baseline !important;
+  gap: 5px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+}
+[data-automod-join] * {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  text-shadow: none !important;
+}
+
+/* Versteckte bzw. stummgeschaltete Nachrichten: gestrichelt plus Tönung,
+   aus currentColor gemischt, damit es auf hellem und dunklem Chat sitzt. */
+[data-automod-muted] {
+  background: color-mix(in oklab, currentColor 9%, transparent) !important;
+  border-style: dashed !important;
+  border-color: color-mix(in oklab, currentColor 30%, transparent) !important;
+}
+`;function o(){let e=document.createElement(`style`);e.textContent=a;let t=()=>{for(let e of document.querySelectorAll(n))e.toggleAttribute(`data-automod-join`,i(e)),e.toggleAttribute(`data-automod-muted`,e.className.includes(`border-dashed`))},r=!1,o=new MutationObserver(()=>{r||(r=!0,requestAnimationFrame(()=>{r=!1,t()}))});return{on(){document.head.append(e),t(),o.observe(document.body,{childList:!0,subtree:!0})},off(){o.disconnect(),e.remove();for(let e of document.querySelectorAll(n))e.removeAttribute(`data-automod-join`),e.removeAttribute(`data-automod-muted`)}}}var s=`input[data-testid="chat-input"], input[data-wn-action="seller_live.chat.input"]`,c=2e4,l=.2,u=200,d=150,f=1e4,p=e=>new Promise(t=>setTimeout(t,e)),m=(e,t)=>Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,`value`).set.call(e,t),h=(e,t,n)=>{for(let r of[`keydown`,`keyup`])e.dispatchEvent(new KeyboardEvent(r,{key:t,code:t,keyCode:n,which:n,bubbles:!0,cancelable:!0}))},g=(e,t)=>{m(e,t),e.setSelectionRange(t.length,t.length),e.dispatchEvent(new Event(`input`,{bubbles:!0}))},_=/^(\/[a-z]+)\s+([\s\S]+)$/i,v=e({matches:[`https://www.whatnot.com/*/live/*`],main(){let e=location.href,n=[],r=12e4,i=!0,a=!1,m=0,v=0,y=0,b=!1,x,S=``,C=()=>document.querySelector(s),w=e=>t.runtime.sendMessage({type:`badge`,on:e}).catch(()=>{});async function T(e){let t=C(),n=t?.closest(`form`);if(!t||!n)return S=`Chat-Eingabe nicht gefunden`,!1;t.focus();let r=e.match(_);if(r){g(t,r[1]),await p(u),t.value!==``&&(h(t,`Tab`,9),await p(d));let e=t.value.trimEnd();g(t,e?`${e} ${r[2]}`:r[2])}else g(t,e);return await p(u),h(t,`Enter`,13),await p(d),t.value!==``&&n.requestSubmit(),S=``,!0}function E(){let e=r*(1+(Math.random()*2-1)*l);v=Date.now()+Math.max(c,e)}function D(e){x&&(clearInterval(x),x=void 0,S=e,w(!1))}function O(){let t=C();if(location.href!==e||!t)return D(`Seite verlassen`);if(y&&Date.now()>=y)return D(`Laufzeitlimit erreicht`);if(!(b||Date.now()<v)){if(t.value!==``)v=Date.now()+f;else{if(b=!0,T(n[m]).finally(()=>{b=!1}),a)m=n.length<2?0:(m+1+Math.floor(Math.random()*(n.length-1)))%n.length;else if(m+=1,m>=n.length){if(!i)return D(`Durchlauf beendet`);m=0}E()}}}function k(e){D(``),e.messages.length?(n=e.messages,r=e.intervalMs,i=e.repeat,a=e.random,m=e.random?Math.floor(Math.random()*e.messages.length):0,y=e.maxMs?Date.now()+e.maxMs:0,v=0,S=``,x=setInterval(O,500),w(!0),O()):S=`Keine Nachrichten`}function A(e){if(x){if(!e.messages.length)return D(`Keine Nachrichten`);n=e.messages,m>=n.length&&(m=0),i=e.repeat,a=e.random,e.intervalMs!==r&&(r=e.intervalMs,E())}}addEventListener(`pagehide`,()=>D(`Seite verlassen`)),window.navigation?.addEventListener(`navigate`,t=>{t?.destination?.url!==e&&D(`Seite verlassen`)});let j=o(),M=!1,N=e=>{e!==M&&(M=e,e?j.on():j.off())};t.storage.local.get({skin:!0}).then(e=>N(e.skin!==!1)),t.storage.onChanged.addListener((e,t)=>{t===`local`&&e.skin&&N(e.skin.newValue!==!1)});let P=()=>({running:!!x,index:m,total:n.length,nextIn:x?Math.max(0,v-Date.now()):0,endsIn:x&&y?Math.max(0,y-Date.now()):0,nextText:x?n[m]:``,seller:!!document.querySelector(`input[data-wn-action="seller_live.chat.input"]`),note:S});t.runtime.onMessage.addListener((e,t,n)=>(e?.type===`start`&&k(e),e?.type===`toggle`&&(x?D(`gestoppt`):k(e)),e?.type===`update`&&A(e),e?.type===`stop`&&D(`gestoppt`),e?.type===`sendOne`&&T(e.text),n(P()),!0))}}),y={debug:(...e)=>([...e],void 0),log:(...e)=>([...e],void 0),warn:(...e)=>([...e],void 0),error:(...e)=>([...e],void 0)},b=class e extends Event{static EVENT_NAME=x(`wxt:locationchange`);constructor(t,n){super(e.EVENT_NAME,{}),this.newUrl=t,this.oldUrl=n}};function x(e){return`${t?.runtime?.id}:content:${e}`}var S=typeof globalThis.navigation?.addEventListener==`function`;function C(e){let t,n=!1;return{run(){n||(n=!0,t=new URL(location.href),S?globalThis.navigation.addEventListener(`navigate`,e=>{let n=new URL(e.destination.url);n.href!==t.href&&(window.dispatchEvent(new b(n,t)),t=n)},{signal:e.signal}):e.setInterval(()=>{let e=new URL(location.href);e.href!==t.href&&(window.dispatchEvent(new b(e,t)),t=e)},1e3))}}}var w=class e{static SCRIPT_STARTED_MESSAGE_TYPE=x(`wxt:content-script-started`);id;abortController;locationWatcher=C(this);constructor(e,t){this.contentScriptName=e,this.options=t,this.id=Math.random().toString(36).slice(2),this.abortController=new AbortController,this.stopOldScripts(),this.listenForNewerScripts()}get signal(){return this.abortController.signal}abort(e){return this.abortController.abort(e)}get isInvalid(){return t.runtime?.id??this.notifyInvalidated(),this.signal.aborted}get isValid(){return!this.isInvalid}onInvalidated(e){return this.signal.addEventListener(`abort`,e),()=>this.signal.removeEventListener(`abort`,e)}block(){return new Promise(()=>{})}setInterval(e,t){let n=setInterval(()=>{this.isValid&&e()},t);return this.onInvalidated(()=>clearInterval(n)),n}setTimeout(e,t){let n=setTimeout(()=>{this.isValid&&e()},t);return this.onInvalidated(()=>clearTimeout(n)),n}requestAnimationFrame(e){let t=requestAnimationFrame((...t)=>{this.isValid&&e(...t)});return this.onInvalidated(()=>cancelAnimationFrame(t)),t}requestIdleCallback(e,t){let n=requestIdleCallback((...t)=>{this.signal.aborted||e(...t)},t);return this.onInvalidated(()=>cancelIdleCallback(n)),n}addEventListener(e,t,n,r){t===`wxt:locationchange`&&this.isValid&&this.locationWatcher.run(),e.addEventListener?.(t.startsWith(`wxt:`)?x(t):t,n,{...r,signal:this.signal})}notifyInvalidated(){this.abort(`Content script context invalidated`),y.debug(`Content script "${this.contentScriptName}" context invalidated`)}stopOldScripts(){document.dispatchEvent(new CustomEvent(e.SCRIPT_STARTED_MESSAGE_TYPE,{detail:{contentScriptName:this.contentScriptName,messageId:this.id}})),this.options?.noScriptStartedPostMessage||window.postMessage({type:e.SCRIPT_STARTED_MESSAGE_TYPE,contentScriptName:this.contentScriptName,messageId:this.id},`*`)}verifyScriptStartedEvent(e){let t=e.detail?.contentScriptName===this.contentScriptName,n=e.detail?.messageId===this.id;return t&&!n}listenForNewerScripts(){let t=e=>{e instanceof CustomEvent&&this.verifyScriptStartedEvent(e)&&this.notifyInvalidated()};document.addEventListener(e.SCRIPT_STARTED_MESSAGE_TYPE,t),this.onInvalidated(()=>document.removeEventListener(e.SCRIPT_STARTED_MESSAGE_TYPE,t))}},T={debug:(...e)=>([...e],void 0),log:(...e)=>([...e],void 0),warn:(...e)=>([...e],void 0),error:(...e)=>([...e],void 0)};return(async()=>{try{let{main:e,...t}=v;return await e(new w(`content`,t))}catch(e){throw T.error(`The content script "content" crashed on startup!`,e),e}})()})();
